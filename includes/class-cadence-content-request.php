@@ -178,6 +178,33 @@ final class CadenceContentRequest {
                     'reason' => sprintf('this site has no post type %s', $fields['post_type'])];
         }
 
+        // AND IT IS A TYPE THIS PLUGIN MAY EVER PUBLISH INTO -- ASKED ONLY
+        // NOW, AFTER `post_type_exists`, so an unregistered type still
+        // answers `bad_request` above and never this. `CadenceKey::is_content_type`
+        // refuses `revision` and `attachment` whatever the scope, and, only
+        // for a null (wide) scope, a registered type that is not publicly
+        // viewable -- a plugin's own type registered `public => false`, which
+        // a scoped key names deliberately and this must not then refuse.
+        // THE SAME CODE AND, where the key is scoped, the SAME SENTENCE as
+        // the scope check above: replace and link refuse the identical fact
+        // one field later, and creating a piece a later `/content/replace` or
+        // `/translation-group` could never reach is the same failure one
+        // route earlier.
+        if (!CadenceKey::is_content_type($fields['post_type'], $post_types)) {
+            // NEITHER SENTENCE NAMES THE REQUEST'S TYPE A SECOND TIME IN THE
+            // NULL BRANCH -- both are ONE FIXED STRING per key configuration,
+            // so nothing about the refusal varies with which type triggered
+            // it, and the null branch states the fix: a key issued before
+            // the scope field existed reaches any viewable type, and naming
+            // the type explicitly is what makes a non-viewable one reachable
+            // too (`CadenceKey::is_content_type`'s own docblock has the rule).
+            return ['ok' => false, 'code' => 'post_type_out_of_scope', 'reason' => $post_types !== null
+                ? sprintf('this key publishes into %s, and the request names %s; nothing was created',
+                    implode(', ', $post_types), $fields['post_type'])
+                : 'a type that is not registered as public content has to be named in the key\'s '
+                    . 'post-type scope before this connector will publish into it; nothing was created'];
+        }
+
         // BEFORE ANYTHING IS WRITTEN. A declaration that disagrees with the
         // site is not a detail to report alongside a post that already exists:
         // the post is the thing that must not appear.
@@ -504,11 +531,26 @@ final class CadenceContentRequest {
      */
     private static function find_by_external_id(string $piece_id, ?string $key_id): ?int {
         $found = get_posts([
-            'post_type'      => 'any',
-            // Every status, deliberately. A piece whose post was moved to the
-            // trash still HAS this identifier, and answering "not found" would
-            // publish it a second time -- resurrecting content somebody deleted.
-            'post_status'    => 'any',
+            // EVERY POST TYPE THIS SITE REGISTERS, named explicitly rather
+            // than `'any'`. `'any'` is a WP_Query SPECIAL CASE that excludes
+            // whatever type is registered `exclude_from_search` -- exactly
+            // the private custom type a client's own plugin might put this
+            // piece in -- so it would leave the one place most worth finding
+            // unsearched.
+            //
+            // EXCEPT `revision`, WHICH THIS SITE ALSO REGISTERS. A plugin
+            // that copies post meta onto revisions -- ACF does this with its
+            // own fields, and core does for meta registered
+            // `revisions_enabled` -- can leave a revision carrying this same
+            // identifier, and this lookup answering with a revision id would
+            // hand a later replace something that is not a post.
+            'post_type'      => array_values(array_diff(get_post_types(), ['revision'])),
+            // EVERY STATUS THIS SITE REGISTERS, named explicitly, for the
+            // same reason: `'any'` excludes `trash` and `auto-draft`. A piece
+            // whose post was moved to the trash still HAS this identifier,
+            // and answering "not found" would publish it a second time --
+            // resurrecting content somebody deleted.
+            'post_status'    => array_keys(get_post_stati()),
             // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- the lookup by this plugin's own piece id; there is no other index to it.
             'meta_key'       => self::META,
             // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- the lookup by this plugin's own piece id; there is no other index to it.
