@@ -4,7 +4,7 @@ Tags: rest-api, wpml, multilingual, publishing, translation
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.9.0
+Stable tag: 0.10.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -34,8 +34,10 @@ does not run, a post this key did not publish.
 Nothing else is added: no post types, no front-end output, no telemetry, and no
 network requests of its own. The plugin never calls out; it only answers.
 
-WPML 4.5 or newer is needed for the translation-linking endpoint; only WPML's
-core plugin is used, not the String Translation or Translation Management
+The translation-linking endpoint supports WPML 4.5 or newer. The plugin checks
+that WPML's translation hooks are present, not which WPML version is installed,
+so an older WPML is not refused, but it is outside the supported range. Only
+WPML's core plugin is used, not the String Translation or Translation Management
 add-ons. Monolingual sites run the same plugin with no WPML; which one a site
 is must be declared in the request rather than detected here.
 
@@ -63,10 +65,18 @@ hosted plugin.
 
 = Does it need WPML? =
 
-Only the translation-linking endpoint does. Publishing and replacing work on a
-monolingual site with no WPML installed.
+Only the translation-linking endpoint does, and it supports WPML 4.5 or newer.
+Publishing and replacing work on a monolingual site with no WPML installed.
 
 == Changelog ==
+
+= 0.10.0 =
+* The replace and slug-change endpoints answer one code, `post_out_of_scope`,
+  and one sentence naming no id, for a post that is absent, not published or
+  adopted through this plugin, or made by another key. `replace_other_key` is
+  gone and `post_missing` no longer comes from these two endpoints. A key's own
+  piece in a post type it does not reach still answers
+  `existing_post_type_out_of_scope`.
 
 = 0.9.0 =
 * New endpoint to read one post, signed and bound to this site and a short
