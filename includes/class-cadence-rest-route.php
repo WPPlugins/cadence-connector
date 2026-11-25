@@ -22,7 +22,7 @@ final class CadenceRestRoute {
      * which reads the header directly and fails the moment a release bumps one
      * without the other, so drift is caught rather than merely discouraged.
      */
-    public const VERSION = '0.16.0';
+    public const VERSION = '0.16.1';
 
     /**
      * THE REPLY'S OWN SHAPE, as a number the caller can compare with `<=`
@@ -160,7 +160,9 @@ final class CadenceRestRoute {
         if (isset($result['report']) && is_array($result['report'])) {
             $body = array_merge($body, $result['report']);
         }
-        return ['status' => self::STATUS[$code] ?? 500, 'body' => $body];
+        // A refusal with no code is a 500 too; null is never used as an offset,
+        // which PHP 8.6 deprecates.
+        return ['status' => is_string($code) ? (self::STATUS[$code] ?? 500) : 500, 'body' => $body];
     }
 
     /**
@@ -254,6 +256,14 @@ final class CadenceRestRoute {
         'bad_release'                => 400,
         'bad_read'                   => 400,
         'bad_reslug'                 => 400,
+        'bad_delete'                 => 400,
+        'delete_not_created'         => 403,
+        'delete_wrong_site'          => 403,
+        'delete_expired'             => 403,
+        'delete_trash_disabled'      => 503,
+        'delete_not_draft'           => 409,
+        'delete_grouped'             => 409,
+        'delete_failed'              => 500,
         'slug_mismatch'              => 409,
         'read_password_protected'    => 403,
         'read_wrong_site'            => 403,
