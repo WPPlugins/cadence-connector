@@ -4,7 +4,7 @@ Tags: rest-api, wpml, multilingual, publishing, translation
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 0.16.1
+Stable tag: 0.17.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -15,7 +15,7 @@ Receives articles from Cadence, Elegia's content system, as WordPress drafts, wi
 Cadence is Elegia's content system. It drafts, translates and reviews articles
 in a brand's own voice, starting from what the brand has already published.
 This plugin is how those articles reach your site: Cadence sends each finished
-piece to WordPress, usually as a draft for you to review, and links its
+piece to WordPress as a draft for you to review and publish, and links its
 language versions as WPML translations so nobody has to do it by hand.
 
 WPML has no documented REST endpoint for creating or linking translated posts,
@@ -75,6 +75,11 @@ No. The connector refuses to publish or replace a post while WPML's
 machine-translate each piece by itself. Switch the mode off in WPML to publish.
 
 == Changelog ==
+
+= 0.17.0 =
+* The connector now only creates drafts and pending posts. A request to publish
+  is refused (`status_not_allowed`, 403), and so is any other status. You
+  publish in WordPress.
 
 = 0.16.1 =
 * Tested with WordPress 7.2.

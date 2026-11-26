@@ -22,7 +22,7 @@ final class CadenceRestRoute {
      * which reads the header directly and fails the moment a release bumps one
      * without the other, so drift is caught rather than merely discouraged.
      */
-    public const VERSION = '0.16.1';
+    public const VERSION = '0.17.0';
 
     /**
      * THE REPLY'S OWN SHAPE, as a number the caller can compare with `<=`
@@ -280,6 +280,9 @@ final class CadenceRestRoute {
         'not_adopted'                => 409,
         'adopt_failed'               => 500,
         'post_out_of_scope'          => 403,
+        // A live status on `/content`: the body is well formed, and what it
+        // asks for is the one thing the connector never does.
+        'status_not_allowed'         => 403,
         // A rewrite refused for want of the client's confirmation: absent on
         // an adopted post or on a delivered one, unsigned, for another site,
         // stale, or spent.
