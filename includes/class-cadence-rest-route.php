@@ -22,7 +22,7 @@ final class CadenceRestRoute {
      * which reads the header directly and fails the moment a release bumps one
      * without the other, so drift is caught rather than merely discouraged.
      */
-    public const VERSION = '0.17.1';
+    public const VERSION = '0.18.0';
 
     /**
      * THE REPLY'S OWN SHAPE, as a number the caller can compare with `<=`
@@ -292,6 +292,7 @@ final class CadenceRestRoute {
         'confirmation_wrong_site'    => 403,
         'confirmation_expired'       => 403,
         'confirmation_spent'         => 409,
+        'retranslate_live'           => 403,
         'post_type_out_of_scope'     => 403,
         'existing_post_type_out_of_scope' => 403,
         'link_post_type_out_of_scope' => 403,
